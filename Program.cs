@@ -1,3 +1,4 @@
+﻿using CalculoBasesAIE.Infrastructure;
 using CalculoBasesAIE.Models;
 using CalculoBasesAIE.Repositories.BaseHormigonRepository;
 using CalculoBasesAIE.Services.BaseHormigonIOService;
@@ -20,6 +21,8 @@ builder.Services.AddCors(options =>
 
 // Servicios
 builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<BaseNoCalculableExceptionHandler>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -46,6 +49,9 @@ var app = builder.Build();
 // Render maneja HTTPS en el load balancer; la app solo recibe HTTP internamente,
 // por lo que UseHttpsRedirection fue removido para evitar redirects que eliminan headers CORS.
 app.UseCors("AllowFrontend");
+
+// Errores de datos de la base (422) y resto de excepciones como ProblemDetails
+app.UseExceptionHandler();
 
 // Swagger solo en desarrollo
 if (app.Environment.IsDevelopment())
