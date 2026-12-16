@@ -1,4 +1,5 @@
-﻿using CalculoBasesAIE.Models;
+﻿using CalculoBasesAIE.Exceptions;
+using CalculoBasesAIE.Models;
 using CalculoBasesAIE.Repositories.BaseHormigonRepository;
 
 namespace CalculoBasesAIE.Services.BaseHormigonService
@@ -264,12 +265,22 @@ namespace CalculoBasesAIE.Services.BaseHormigonService
         // Método que estima las dimensiones de una base de hormigón a partir de sus datos principales
         public BaseHormigonDimensiones EstimarDimensiones(BaseHormigon baseHormigon)
         {
+            // Presión neta disponible: carga admisible menos el peso del suelo sobre la base (γ·Df).
+            // Si no es positiva, el área sale negativa o infinita y el cálculo no tiene sentido.
+            var pesoSuelo = baseHormigon.PesoEspecificoSuelo.Valor * baseHormigon.NivelFundacion.Valor;
+            var presionNeta = baseHormigon.CargaAdmisible.Valor - pesoSuelo;
+            if (presionNeta <= 0)
+            {
+                throw new BaseNoCalculableException(
+                    $"La carga admisible ({baseHormigon.CargaAdmisible.Valor:0.##} kPa) no supera el peso del suelo " +
+                    $"sobre la base (γ·Df = {pesoSuelo:0.##} kPa). Revisá la carga admisible del suelo o el nivel de fundación.");
+            }
+
             // Creamos un objeto donde vamos a almacenar las dimensiones calculadas
             var baseHormigonDimensiones = new BaseHormigonDimensiones
             {
-                // Cálculo del área de la base usando el esfuerzo axial y la carga admisible del suelo
-                Area = 1.05 * baseHormigon.EsfuerzoAxil.Valor /
-                       (baseHormigon.CargaAdmisible.Valor - baseHormigon.PesoEspecificoSuelo.Valor * baseHormigon.NivelFundacion.Valor)
+                // Cálculo del área de la base usando el esfuerzo axial y la presión neta del suelo
+                Area = 1.05 * baseHormigon.EsfuerzoAxil.Valor / presionNeta
             };
 
             // Cálculo del ancho en la dirección X considerando la diferencia entre los lados de la columna
