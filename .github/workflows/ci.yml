@@ -1,0 +1,32 @@
+# Solo compila: las pruebas viven en otro repo (dariovillar1902/CalculoBasesAIETests).
+# Se compila el .csproj y no la .sln porque la .sln apunta a ..\CalculoBasesAIE.Tests,
+# que no existe en este repo.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore CalculoBasesAIE.csproj
+
+      - name: Build
+        run: dotnet build CalculoBasesAIE.csproj -c Release --no-restore
