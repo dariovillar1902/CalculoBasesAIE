@@ -5,8 +5,27 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      nuget-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Siguen la versión de .NET del proyecto: las mayores se suben junto con el framework.
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.EntityFrameworkCore*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL"
+        update-types: ["version-update:semver-major"]
+      # Las 9.0.x posteriores a 9.0.0 solo admiten net9.0.
+      - dependency-name: "Microsoft.VisualStudio.Web.CodeGeneration.Design"
+      # CalculoBasesAIETests fija estas versiones; subirlas acá rompe su restore (NU1605).
+      - dependency-name: "Moq"
+      - dependency-name: "Microsoft.NET.Test.Sdk"
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
+    groups:
+      actions:
+        patterns: ["*"]
